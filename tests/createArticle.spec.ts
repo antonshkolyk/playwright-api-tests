@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomHash } from '../utils/getRandomHash'
 import {getUserToken} from '../utils/getUserTokenAPI'
 
-const baseURL='https://conduit-api.bondaracademy.com/api'
+const baseURL=process.env.API_URL as string
 let userToken: string
 
 test.beforeAll('Generate user token',async ({request})=>{

@@ -1,6 +1,6 @@
 import { APIRequestContext } from '@playwright/test';
 
-const baseURL = 'https://conduit-api.bondaracademy.com/api';
+const baseURL = process.env.API_URL as string
 
 export async function getUserToken(request: APIRequestContext): Promise<string> {
     const response = await request.post(`${baseURL}/users/login`, {

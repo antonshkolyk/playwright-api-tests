@@ -56,12 +56,12 @@ test('Check mock api response', async ({ page }) => {
 
 test.describe('Suite for using API calls in UI tests', () => {
   test.describe.configure({ retries: 1 }) 
-  test('test create an article via api call with auth token and delete vi UI button', async ({ page, request,playwright }) => {
+  test('test create an article via api call with auth token and delete vi UI button', async ({ page, request, apiURL }) => {
 
 const requestHeaders= {
 Authorization: `Token ${userToken}`
 }
-const createNewArticleRequest = await request.post('https://conduit-api.bondaracademy.com/api/articles/',{
+const createNewArticleRequest = await request.post(`${apiURL}/articles`,{
 data: {"article":
   {"title":`Test article for Demo ${randomHash}`,
     "description":"Test created article with api"+" "+`${Date.now}`, // to make description unique for each created article with timestamp
@@ -82,7 +82,7 @@ await page.getByRole('button', { name: 'Delete Article' }).first().click()
 
 })
 
-test('test create an article via UI button and delete it via Api call',async ({page,request},testInfo)=>{
+test('test create an article via UI button and delete it via Api call',async ({page,request,apiURL},testInfo)=>{
 if (testInfo.retry) {                                                             //second argument testInfo is used to get information about the current test, including the retry count. If the test is being retried, the retry count will be greater than 0, and you can use this information to conditionally execute code based on whether the test is a retry or not.
   console.log(`Retrying test: ${testInfo.title}, attempt: ${testInfo.retry}`);
 } else {
@@ -97,7 +97,7 @@ await page.getByRole('textbox', { name: 'Write your article (in' }).click()
 await page.getByRole('textbox', { name: 'Write your article (in' }).fill(`Playwright is awsome ${faker.number.int()} ${faker.book.title()}`)
 await page.getByRole('button', { name: 'Publish Article' }).click()
 // await page.screenshot({path:`screenshots/${testInfo.title}.png`}) // this step is needed to make a screenshot of the created article page before deletion. The screenshot will be saved in the screenshots folder with the name of the test title.
-const newArticleResponse = await page.waitForResponse('https://conduit-api.bondaracademy.com/api/articles/')
+const newArticleResponse = await page.waitForResponse(`${apiURL}/articles/`)
 const newArticleResponseBody = await newArticleResponse.json()
 const UniqeId=newArticleResponseBody.article.slug
 console.log(UniqeId)
@@ -107,7 +107,7 @@ const requestHeaders= {
 Authorization: `Token ${userToken}`
 }
 
-const deleteArticleResponse = await request.delete(`https://conduit-api.bondaracademy.com/api/articles/${UniqeId}`,{
+const deleteArticleResponse = await request.delete(`${apiURL}/articles/${UniqeId}`,{
   headers:requestHeaders
 })
 
@@ -120,7 +120,3 @@ await page.reload()
 })
 
 });
-
-test('',async({page})=>{
-
-})
