@@ -1,11 +1,14 @@
 import {expect} from '@playwright/test'
 import { test } from '../test.options'
 import { faker } from '@faker-js/faker'
-import mockResponse from '../tests/test-data/mockResponse.json'
-import {GetAccessToken} from '../utils/getAccessToken'
+import mockResponse from './test-data/mockResponse.json'
 import { randomHash } from '../utils/getRandomHash'
+import {getUserToken} from '../utils/getUserTokenAPI'
 
-
+let userToken: string
+test.beforeAll('get user token',async ({request})=>{
+   userToken=await getUserToken(request)
+})
 
 test.beforeEach(async ({page, envURL})=>{
 await page.goto(envURL)
@@ -56,7 +59,7 @@ test.describe('Test API suite for create articlle', () => {
   test('test create an article via api call with auth token and delete vi UI button', async ({ page, request,playwright }) => {
 
 const requestHeaders= {
-Authorization: `Token ${GetAccessToken()}`
+Authorization: `Token ${userToken}`
 }
 const createNewArticleRequest = await request.post('https://conduit-api.bondaracademy.com/api/articles/',{
 data: {"article":
@@ -101,7 +104,7 @@ console.log(UniqeId)
 await expect(page.getByText('Test my new article for API')).toBeVisible()
 
 const requestHeaders= {
-Authorization: `Token ${GetAccessToken()}`
+Authorization: `Token ${userToken}`
 }
 
 const deleteArticleResponse = await request.delete(`https://conduit-api.bondaracademy.com/api/articles/${UniqeId}`,{
