@@ -31,7 +31,7 @@ test('Check create new article via API', async ({request})=>{
             })
 
          const getNewArticleResponseBodyJson=await getNewArticleResponse.json()
-            console.log('Get request URL:', baseURL + '/api/articles?')
+            console.log('Get request URL:', baseURL + '/articles?')
             console.log('Get response body:', getNewArticleResponseBodyJson)
             await expect(getNewArticleResponse.status()).toEqual(200)
             await expect(getNewArticleResponseBodyJson.articles[0].title).toEqual(`Test article for Demo ${randomHash}`)
