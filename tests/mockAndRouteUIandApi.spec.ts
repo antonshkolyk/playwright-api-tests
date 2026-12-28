@@ -54,7 +54,7 @@ test('Check mock api response', async ({ page }) => {
   
 })
 
-test.describe('Test API suite for create articlle', () => {
+test.describe('Suite for using API calls in UI tests', () => {
   test.describe.configure({ retries: 1 }) 
   test('test create an article via api call with auth token and delete vi UI button', async ({ page, request,playwright }) => {
 
