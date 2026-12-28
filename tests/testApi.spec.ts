@@ -3,6 +3,7 @@ import { test } from '../test.options'
 import { faker } from '@faker-js/faker'
 import mockResponse from '../tests/test-data/mockResponse.json'
 import {GetAccessToken} from '../utils/getAccessToken'
+import { randomHash } from '../utils/getRandomHash'
 
 
 
@@ -59,7 +60,7 @@ Authorization: `Token ${GetAccessToken()}`
 }
 const createNewArticleRequest = await request.post('https://conduit-api.bondaracademy.com/api/articles/',{
 data: {"article":
-  {"title":"Test article for Demo",
+  {"title":`Test article for Demo ${randomHash}`,
     "description":"Test created article with api"+" "+`${Date.now}`, // to make description unique for each created article with timestamp
     "body":"Demo test body"+" "+ `${faker.number.int({min:1000,max:9999})}`,// to make body unique for each created article with faker library
     "tagList":["Demo"]}},
@@ -73,7 +74,7 @@ console.log(createNewArticleResponseBody)
 expect(createNewArticleRequest.status()).toBe(201)
 
 await page.getByText('Global feed').click()
-await page.getByText('Test article for Demo').click()
+await page.getByText(`Test article for Demo ${randomHash}`).click()
 await page.getByRole('button', { name: 'Delete Article' }).first().click()
 
 })
