@@ -2,12 +2,15 @@ import { test, expect } from '@playwright/test';
 import { randomHash } from '../utils/getRandomHash'
 import {getUserToken} from '../utils/getUserTokenAPI'
 
+const baseURL='https://conduit-api.bondaracademy.com/api'
+let userToken: string
+
+test.beforeAll('Generate user token',async ({request})=>{
+     userToken=await getUserToken(request)
+})
+
 test('Check create new article via API', async ({request})=>{
-    const baseURL='https://conduit-api.bondaracademy.com/api'
-    const userToken=await getUserToken(request)
-        //console.log(userToken)
-        // Create a reusable constant with request headers
-        const headers={ 'Authorization': `Token ${userToken}`,
+       const headers={ 'Authorization': `Token ${userToken}`,
                        'Content-Type': 'application/json'}
 
         //Create a request with user token to create a new article
