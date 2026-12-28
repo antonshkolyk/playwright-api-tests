@@ -6,13 +6,14 @@ import type { TestOptions } from './test.options';
  */
 import dotenv from 'dotenv';
 import path from 'path';
-dotenv.config({ path: path.resolve(__dirname, '.env') });
+dotenv.config({ path: path.resolve(__dirname, 'tests/.env') });
 
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
 export default defineConfig<TestOptions>({
   testDir: './tests',
+  globalSetup: './setup/auth.setup.ts',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -28,11 +29,11 @@ export default defineConfig<TestOptions>({
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'http://localhost:4200',
     envURL:'https://conduit.bondaracademy.com',
+  
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
     ignoreHTTPSErrors: true,
-    storageState:'.auth/userAuth.json',
     // extraHTTPHeaders:{
     //   'Authorization': `Token ${process.env['ACCESS_TOKEN']}`
     // }
@@ -40,14 +41,9 @@ export default defineConfig<TestOptions>({
 
   /* Configure projects for major browsers */
   projects: [
-   {
-    name: 'setup',
-    testMatch: 'auth.setup.ts'
-   },
    {  
       name: 'checkAPIProject',
-      use: { ...devices['Desktop Chrome'],storageState:'.auth/userAuth.json', envURL: 'https://conduit.bondaracademy.com' },
-      dependencies:['setup'],
+    use: { ...devices['Desktop Chrome'], baseURL: 'https://conduit-api.bondaracademy.com', storageState: path.resolve(__dirname, 'setup/auth/user.json'), envURL: 'https://conduit.bondaracademy.com' },
       
     },
     

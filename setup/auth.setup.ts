@@ -1,31 +1,54 @@
-import { test as setup } from '@playwright/test';
-import user from '../.auth/userAuth.json'
-import fs from 'fs'
+import { chromium, expect, request } from '@playwright/test';
+import path from 'path';
+import fs from 'fs';
 
-const authFile= '.auth/userAuth.json'
+const apiAuthFile = path.resolve(__dirname, '../.auth/userAuth.json');
+const browserAuthFile = path.resolve(__dirname, './auth/user.json');
+const appUrl = 'https://conduit.bondaracademy.com';
 
-setup('save auth token to a file',async ({page,request})=>{
+function hasBrowserAuthState(): boolean {
+  if (!fs.existsSync(browserAuthFile) || fs.statSync(browserAuthFile).size === 0) {
+    return false;
+  }
 
-const loginResponse = await request.post(
-   `${process.env.LOGIN_URL}`,
-   {
-     data: {
-       user: {
-         email: `${process.env.USER_EMAIL}`,
-         password: `${process.env.PASSWORD}`
-       }
-     }
-   }
- );
- const loginResponsebody = await loginResponse.json();
- const accessToken = loginResponsebody.user.token;
+  try {
+    const state = JSON.parse(fs.readFileSync(browserAuthFile, 'utf-8'));
+    return Array.isArray(state.origins) && state.origins.length > 0;
+  } catch {
+    return false;
+  }
+}
 
-user.origins[0].localStorage[0].value=accessToken // Save the access token to the user object that will be stored in the file. This step is needed to ensure that the token is available for all tests that will use this file as storage state.
-fs.writeFileSync(authFile,JSON.stringify(user)) //Save the user object with the access token to a file. This file will be used as storage state in tests that require authentication.
+async function authSetup(): Promise<void> {
+  const apiContext = await request.newContext();
+  const loginResponse = await apiContext.post('https://conduit-api.bondaracademy.com/api/users/login', {
+    data: {
+      user: {
+        email: process.env.USER_EMAIL,
+        password: process.env.USER_PASSWORD
+      }
+    }
+  });
+  const loginResponseBody= await loginResponse.json()
+  console.log(loginResponseBody)
+  expect(loginResponse.status()).toEqual(200);
+  const { user } = await loginResponse.json();
+  await apiContext.dispose();
 
-// declare ENV variable with access Token
-process.env['ACCESS_TOKEN']=accessToken // Declare an environment variable with the access token. This step is needed to ensure that the token is available for all tests that will use this environment variable in the headers of API requests.
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(appUrl);
+  await page.evaluate((token) => localStorage.setItem('jwtToken', token), user.token);
 
+  fs.mkdirSync(path.dirname(apiAuthFile), { recursive: true });
+  await context.storageState({ path: apiAuthFile });
+  if (!hasBrowserAuthState()) {
+    fs.mkdirSync(path.dirname(browserAuthFile), { recursive: true });
+    await context.storageState({ path: browserAuthFile });
+  }
 
+  await browser.close();
+}
 
-});
+export default authSetup;

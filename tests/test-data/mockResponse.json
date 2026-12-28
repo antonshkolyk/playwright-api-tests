@@ -1,9 +1,3 @@
 {
-    "tags": [
-        "Test",
-        "Mock",
-        "Playwright",
-        "Api"
-
-    ]
+  "tags": ["Test", "Mock", "Playwright", "Api"]
 }

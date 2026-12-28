@@ -6,8 +6,8 @@ import {GetAccessToken} from '../utils/getAccessToken'
 
 
 
-test.beforeEach(async ({page})=>{
-await page.goto(process.env.URL as string)
+test.beforeEach(async ({page, envURL})=>{
+await page.goto(envURL)
 
 })
 
@@ -49,8 +49,6 @@ test('Check mock api response', async ({ page }) => {
  
   
 })
-
-
 
 test.describe('Test API suite for create articlle', () => {
   test.describe.configure({ retries: 1 }) 
@@ -118,3 +116,7 @@ await page.reload()
 })
 
 });
+
+test('',async({page})=>{
+
+})
